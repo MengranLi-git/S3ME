@@ -193,7 +193,7 @@ for (beta_val in beta_values) {
   gc()
 }
 
-saveRDS(results_exp3, "output/exp3_threshold.rds")
+saveRDS(results_exp3, "simulation/output/exp3_threshold.rds")
 cat("\n\nResults saved to output/exp3_threshold.rds\n")
 
 # ── Final summary table ───────────────────────────────────────────────────────

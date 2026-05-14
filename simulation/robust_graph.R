@@ -275,9 +275,9 @@ out_obj <- list(
   summary = summary_df
 )
 
-saveRDS(out_obj, "run_app/output/robust_graph.rds")
-write.csv(raw_df, "run_app/output/robust_graph_raw.csv", row.names = FALSE)
-write.csv(summary_df, "run_app/output/robust_graph_summary.csv", row.names = FALSE)
+saveRDS(out_obj, "simulation/output/robust_graph.rds")
+write.csv(raw_df, "simulation/output/robust_graph_raw.csv", row.names = FALSE)
+write.csv(summary_df, "simulation/output/robust_graph_summary.csv", row.names = FALSE)
 
 cat("=== FINAL SUMMARY (mean ± sd) ===\n")
 for (i in seq_len(nrow(summary_df))) {

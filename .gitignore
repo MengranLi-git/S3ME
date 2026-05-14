@@ -1,13 +1,12 @@
+# R data output
+simulation/output/
+
 # R
 .Rhistory
 .RData
 .Rproj.user
 *.Rds
 *.rds
-
-# Output
-*.pdf
-*.png
 
 # System
 .DS_Store

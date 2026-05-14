@@ -416,7 +416,7 @@ for (p_val in p_values) {
 }
 
 # Save
-saveRDS(results, "output/experiment1_main.rds")
+saveRDS(results, "simulation/output/experiment1_main.rds")
 cat("\n\nResults saved to output/experiment1_main.rds\n")
 
 # ── Final summary table ───────────────────────────────────────────────────────

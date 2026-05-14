@@ -305,7 +305,7 @@ for (conf_frac in conf_levels) {
   }
 }
 
-saveRDS(results_exp2, "output/exp2_phase3.rds")
+saveRDS(results_exp2, "simulation/output/exp2_phase3.rds")
 cat("\n\nResults saved to output/exp2_phase3.rds\n")
 
 # ── Final summary table ───────────────────────────────────────────────────────
