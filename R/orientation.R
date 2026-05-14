@@ -40,11 +40,11 @@ fit_node_score <- function(Z, j, parents = integer(0), S = NULL, W = NULL,
   y <- Z[, j]
   w <- if (is.null(W)) rep(1.0, k) else if (is.matrix(W)) W[, j] else W
   
-  # 1. 构建基础噪声下界 (Max-linear 里的 Intercept)
+  # 1. Baseline noise floor (max-linear intercept)
   c_int <- unname(quantile(y, probs = robust_q, na.rm = TRUE))
   coefs <- c(`(Intercept)` = c_int)
   
-  # 2. 提取预测变量 (S 和 parents)
+  # 2. Extract predictors (S and parents)
   X_list <- list()
   if (!is.null(S)) {
     S <- as.matrix(S)
@@ -54,7 +54,7 @@ fit_node_score <- function(Z, j, parents = integer(0), S = NULL, W = NULL,
     for (i in parents) X_list[[paste0("V", i)]] <- Z[, i]
   }
   
-  # 3. Max-Plus 代数拟合：计算包络面 (Envelope)
+  # 3. Max-plus algebra fit: compute envelope
   if (length(X_list) == 0) {
     y_hat <- rep(c_int, k)
   } else {
@@ -62,43 +62,43 @@ fit_node_score <- function(Z, j, parents = integer(0), S = NULL, W = NULL,
     c_predictors <- numeric(ncol(X))
     names(c_predictors) <- colnames(X)
     
-    # 估计 Max-plus 系数：基于严格非对称下界
+    # Estimate max-plus coefficients via strict asymmetric lower bound
     for (col in seq_len(ncol(X))) {
       c_predictors[col] <- unname(quantile(y - X[, col], probs = robust_q, na.rm = TRUE))
     }
     
-    # 构建 Max-linear 拟合值：y_hat = max( c_int, max_k(X_k + c_k) )
+    # Build max-linear fitted values: y_hat = max(c_int, max_k(X_k + c_k))
     fit_matrix <- sweep(X, 2, c_predictors, "+")
-    # 使用 pmax 快速实现逐行取最大值
+    # Row-wise max via pmax
     y_hat <- pmax(c_int, do.call(pmax, as.data.frame(fit_matrix)))
     coefs <- c(coefs, c_predictors)
   }
   
-  # 4. 有效性检查
+  # 4. Validity check
   ok <- is.finite(y) & is.finite(y_hat) & is.finite(w) & (w > 0)
   if (!any(ok)) {
     return(list(score = Inf, rss = Inf, sumw = 0, coef = rep(NA_real_, length(coefs))))
   }
   
-  # 5. 计算 L1 绝对误差 (契合极值指数似然)
+  # 5. Compute L1 absolute error (aligned with extreme-value likelihood)
   abs_err <- abs(y[ok] - y_hat[ok])
   sae <- sum(w[ok] * abs_err)
   sumw <- sum(w[ok])
   
-  # 使用 log(MAE) 作为基础似然得分，替代原本的 log(RSS)
+  # Use log(MAE) as base likelihood score (replaces log(RSS))
   base <- 0.5 * sumw * log(sae / sumw + eps)
   
-  # 6. 计算最终 BIC 得分
+  # 6. Compute final BIC score
   score <- if (score_type == "bic") {
-    # EBIC: 仅对父节点数量进行高维复杂度惩罚
+    # EBIC: penalise parent count for high-dimensional complexity
     pen <- 0.5 * (log(k) + 2 * gamma * log(p)) * length(parents)
     base + pen
   } else {
     base + lambda * length(parents)
   }
   
-  # 注意：这里将 sae 赋值给 rss 返回，是为了防止外层 greedy 循环中
-  # 如果显式调用了 fit$rss 会报错，保持外层 API 的绝对兼容。
+  # Store sae as rss for backward compatibility with the greedy loop
+  # (prevents errors if callers access fit$rss explicitly)
   list(score = score, rss = sae, sumw = sumw, coef = coefs)
 }
 # ------------------------------------------------------------------------------
@@ -214,17 +214,17 @@ greedy_tail_dag <- function(Z, S = NULL, W = NULL,
     # ------------------------------------------------------------------
     for (j in 1:p) {
       for (i in parents[[j]]) {
-        # 检查反转后是否会成环（先删 i->j，再加 j->i）
+        # Check if reversing i->j to j->i would create a cycle
         adj_test        <- adj
         adj_test[i, j]  <- FALSE
         if (would_create_cycle(adj_test, j, i)) next
         
-        # 反转后 i 的父节点新增 j，j 的父节点去掉 i
-        if (indeg[i] >= indeg_cap) next          # i的入度已满
-        if (forbid[j, i]) next                   # 禁止的方向
+        # After reversal: i gains j as parent, j loses i
+        if (indeg[i] >= indeg_cap) next          # i in-degree at cap
+        if (forbid[j, i]) next                   # forbidden direction
         
-        new_par_j <- setdiff(parents[[j]], i)    # j 去掉 i
-        new_par_i <- c(parents[[i]], j)          # i 新增 j
+        new_par_j <- setdiff(parents[[j]], i)    # j without i
+        new_par_i <- c(parents[[i]], j)          # i gains j
         
         sc_new_j  <- fit_node_score(Z, j, new_par_j, S, W, score_type, lambda, gamma)$score
         sc_new_i  <- fit_node_score(Z, i, new_par_i, S, W, score_type, lambda, gamma)$score

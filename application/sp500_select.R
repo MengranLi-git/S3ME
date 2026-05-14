@@ -45,7 +45,7 @@ cat("\n=== BIC Curve Results ===\n")
 print(results)
 cat("\nBest lambda multiplier (min BIC):", results$lambda_mult[which.min(results$bic)], "\n")
 
-# 画图
+# Plot
 pdf("application/results/app2_select_bic_curve.pdf", width = 10, height = 5)
 par(mfrow = c(1, 2))
 

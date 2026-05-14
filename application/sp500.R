@@ -77,7 +77,7 @@ cat("\n=== STEP 4: Tail preprocessing ===\n")
 q_conf     <- 1 - n^0.7 / n
 dates_char <- rownames(loss_mat)
 
-# 三因子矩阵：VIX + SP500 loss + DGS10 日变化
+# Three-factor matrix: VIX + SP500 loss + DGS10 daily change
 P_three <- cbind(
   vix$VIX[match(dates_char, as.character(vix$date))],
   -gspc$return[match(dates_char, as.character(gspc$date))],
@@ -85,15 +85,15 @@ P_three <- cbind(
 )
 colnames(P_three) <- c("VIX", "SP500_loss", "DGS10_change")
 
-# 删掉任一因子有 NA 的行
+# Remove rows with any NA in the factors
 complete_rows <- complete.cases(P_three)
-cat("删除 NA 行:", sum(!complete_rows), "行\n")
+cat("Removed NA rows:", sum(!complete_rows), "\n")
 
 loss_mat  <- loss_mat[complete_rows, ]
 P_three   <- P_three[complete_rows, ]
 dates_char <- rownames(loss_mat)
 n <- nrow(loss_mat)
-cat("清洗后 n =", n, "\n")
+cat("After cleaning: n =", n, "\n")
 
 tail_out <- preprocess_tail(loss_mat, q_conf = q_conf, P = P_three)
 colnames(P_three) <- c("VIX", "SP500_loss", "DGS10_change")
@@ -103,7 +103,7 @@ cat("NA check - VIX:", sum(is.na(P_three[,1])),
 
 tail_out <- preprocess_tail(loss_mat, q_conf = q_conf, P = P_three)
 Z <- tail_out$Z
-S <- tail_out$S   # k x 3 矩阵
+S <- tail_out$S   # k x 3 matrix
 k <- nrow(Z)
 p <- ncol(Z)
 cat("Tail sample size k:", k, "(", round(k/n*100, 1), "% of n )\n")

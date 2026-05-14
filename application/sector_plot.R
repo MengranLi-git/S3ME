@@ -71,7 +71,7 @@ sector_map <- c(
   MO="Consumer Staples"
 )
 
-# 分配板块
+# Assign sectors
 node_tickers <- colnames(A_hat)
 node_sectors <- ifelse(node_tickers %in% names(sector_map),
                        sector_map[node_tickers],
@@ -86,7 +86,7 @@ if (any(node_sectors == "Unknown")) {
 }
 
 # ==============================================================================
-# 板块颜色映射
+# Sector colour mapping
 # ==============================================================================
 sector_colors <- c(
   "Utilities"        = "#E41A1C",
@@ -106,7 +106,7 @@ sector_colors <- c(
 node_colors <- sector_colors[node_sectors]
 
 # ==============================================================================
-# 画图
+# Plot
 # ==============================================================================
 pdf("application/sp500_dag_colored.pdf", width = 14, height = 12)
 set.seed(42)

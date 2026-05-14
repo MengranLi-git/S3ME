@@ -34,9 +34,9 @@ generate_data <- function(
   if (graph == "BA") {
     dag <- igraph::sample_pa(n = p, power = 1, m = m, directed = TRUE)
   } else {
-    # 期望边数 = m * p，转换为每条候选边的连接概率
+    # Expected edges = m * p; convert to per-candidate connection probability
     n_possible <- p * (p - 1) / 2
-    ep <- min(m * p / n_possible, 1)  # 确保不超过1
+    ep <- min(m * p / n_possible, 1)  # clamp to [0,1]
     ord <- sample.int(p)
     A <- matrix(0L, p, p)
     for (ii in 1:(p - 1)) for (jj in (ii + 1):p) {

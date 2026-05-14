@@ -47,7 +47,7 @@ preprocess_tail <- function(X, q_conf = 0.90, P = NULL) {
   Z <- log(X_pareto[idx_exc, , drop = FALSE])
 
   if (!is.null(P)) {
-    S <- scale(as.matrix(P)[idx_exc, , drop = FALSE])  # 保持矩阵
+    S <- scale(as.matrix(P)[idx_exc, , drop = FALSE])  # keep as matrix
   } else {
     pareto_thresh <- 1 / (1 - q_conf)
     S <- as.numeric(scale(rowSums(X_pareto[idx_exc, , drop = FALSE] > pareto_thresh)))
