@@ -95,7 +95,7 @@ run_single_rep <- function(rep_idx, conf_s_val, m_val) {
 
   if (!is.null(skel_S3ME)) {
     skel_sym  <- (skel_S3ME | t(skel_S3ME)) * 1
-    eval_skel <- evaluate_graph(true_adj, skel_sym, conf_adj, 
+    eval_skel <- evaluate_graph(true_adj, skel_sym, conf_adj,
                             orient_mask = NULL)
 
     results_rep[["S3ME_skeleton"]] <- list(

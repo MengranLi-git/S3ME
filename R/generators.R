@@ -27,9 +27,9 @@ generate_data <- function(
 ) {
   graph <- match.arg(graph)
   if (!is.null(seed)) set.seed(seed)
-  
+
   rfrechet1 <- function(nr, nc) matrix(1 / runif(nr * nc), nr, nc)
-  
+
   # 1) DAG over X
   if (graph == "BA") {
     dag <- igraph::sample_pa(n = p, power = 1, m = m, directed = TRUE)
@@ -45,11 +45,11 @@ generate_data <- function(
     dag <- igraph::graph_from_adjacency_matrix(A, mode = "directed", diag = FALSE)
   }
   true_dag <- as.matrix(igraph::as_adjacency_matrix(dag, sparse = FALSE))
-  
+
   edge_weights <- matrix(0, p, p)
   if (sum(true_dag) > 0)
     edge_weights[true_dag == 1] <- runif(sum(true_dag), c_range[1], c_range[2])
-  
+
   # 2) Latent confounders U and U -> X links
   U <- rfrechet1(n, q)
   conf_adj <- matrix(0L, q, p)
@@ -60,7 +60,7 @@ generate_data <- function(
   }
   conf_weights <- matrix(0, q, p)
   conf_weights[conf_adj == 1] <- runif(sum(conf_adj), b_range[1], b_range[2])
-  
+
   # 3) Observed proxies P: P_{lk} = max(a_{lk} * U_l, eta_{lk})
   a_mat <- matrix(runif(q * r_proxy, a_range[1], a_range[2]), q, r_proxy)
   eta   <- rfrechet1(n, q * r_proxy)
@@ -69,7 +69,7 @@ generate_data <- function(
     col_id <- (l - 1) * r_proxy + k
     P[, col_id] <- pmax(a_mat[l, k] * U[, l], eta[, col_id])
   }
-  
+
   # 4) Simulate X in topological order
   eps <- rfrechet1(n, p)
   X   <- matrix(0, n, p)
@@ -82,7 +82,7 @@ generate_data <- function(
       xj <- pmax(xj, conf_weights[l, j] * U[, l])
     X[, j] <- xj
   }
-  
+
   out <- list(X = X, P = P, true_dag = true_dag, conf_adj = conf_adj)
   if (return_U) out$U <- U
   out

@@ -19,24 +19,24 @@ cat("Running BIC curve over lambda multipliers:", lambda_mults, "\n\n")
 
 for (i in seq_along(lambda_grid)) {
   cat(sprintf("[%d/%d] lambda x%d ...", i, length(lambda_grid), lambda_mults[i]))
-  
+
   skel_tmp <- run_skeleton(Z, S,
                            deg_cap   = 10,
                            lambda    = lambda_grid[i],
                            s_penalty = 0,
                            rule      = "OR")
-  
+
   res_tmp <- greedy_tail_dag(Z, S = S, W = NULL,
                              cand       = (skel_tmp$skel_bin == 1),
                              score_type = "bic",
                              gamma      = 10,
                              indeg_cap  = 10,
                              verbose    = FALSE)
-  
+
   results$skel_edges[i] <- as.integer(sum(skel_tmp$skel_bin) / 2)
   results$dag_edges[i]  <- as.integer(sum(res_tmp$adj))
   results$bic[i]        <- round(res_tmp$total_score, 2)
-  
+
   cat(sprintf(" skel=%d  dag=%d  BIC=%.2f\n",
               results$skel_edges[i], results$dag_edges[i], results$bic[i]))
 }

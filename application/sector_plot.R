@@ -9,14 +9,14 @@ sector_map <- c(
   NI="Utilities",  EIX="Utilities", ETR="Utilities",
   FE="Utilities",  AES="Utilities", CMS="Utilities",
   EXC="Utilities",
-  
+
   # Information Technology
   AMAT="Info Tech", LRCX="Info Tech", KLAC="Info Tech",
   NVDA="Info Tech", AAPL="Info Tech", MSFT="Info Tech",
   CSCO="Info Tech", HPQ="Info Tech",  MU="Info Tech",
   QCOM="Info Tech", TYL="Info Tech",  FFIV="Info Tech",
   GRMN="Info Tech", GEN="Info Tech",
-  
+
   # Financials
   RF="Financials",   ZION="Financials", CB="Financials",
   TROW="Financials", BEN="Financials",  CFG="Financials",
@@ -24,17 +24,17 @@ sector_map <- c(
   AMP="Financials",  AXP="Financials",  HIG="Financials",
   ICE="Financials",  MCO="Financials",  CME="Financials",
   TRV="Financials",
-  
+
   # Real Estate
   FRT="Real Estate", PSA="Real Estate", EQR="Real Estate",
   IRM="Real Estate", SBAC="Real Estate", VNO="Real Estate",
   CBRE="Real Estate", WY="Real Estate",
-  
+
   # Health Care
   ABT="Health Care",  BAX="Health Care",  BIIB="Health Care",
   BIO="Health Care",  DXCM="Health Care", ILMN="Health Care",
   UHS="Health Care",  ZBH="Health Care",
-  
+
   # Consumer Discretionary
   AZO="Consumer Disc.", BBY="Consumer Disc.", BKNG="Consumer Disc.",
   DHI="Consumer Disc.", DLTR="Consumer Disc.", EXPE="Consumer Disc.",
@@ -42,11 +42,11 @@ sector_map <- c(
   MCD="Consumer Disc.", ORLY="Consumer Disc.", SBUX="Consumer Disc.",
   TTWO="Consumer Disc.", VFC="Consumer Disc.", WYNN="Consumer Disc.",
   ALK="Consumer Disc.",
-  
+
   # Consumer Staples
   CHD="Consumer Staples", CLX="Consumer Staples", HSY="Consumer Staples",
   KMB="Consumer Staples", TAP="Consumer Staples",
-  
+
   # Industrials
   CHRW="Industrials", CSX="Industrials",  CTAS="Industrials",
   EXPD="Industrials", FDX="Industrials",  ITW="Industrials",
@@ -54,19 +54,19 @@ sector_map <- c(
   OSK="Industrials",  PCAR="Industrials", ROK="Industrials",
   MTD="Industrials",  GPC="Industrials",  PAYX="Industrials",
   A="Industrials",
-  
+
   # Energy
   CF="Energy",  FCX="Energy",  MOS="Energy",
   NEM="Energy", VLO="Energy",  XOM="Energy",
-  
+
   # Materials
   APD="Materials", CE="Materials",  NUE="Materials",
   PPG="Materials", VMC="Materials", EMN="Materials",
   SHW="Materials",
-  
+
   # Communication Services
   SIRI="Comm. Services",
-  
+
   # Misc
   MO="Consumer Staples"
 )

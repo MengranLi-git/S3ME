@@ -39,7 +39,7 @@ suppressPackageStartupMessages({
 #' @return list(Z, S, idx_exc, k_exc)
 preprocess_tail <- function(X, q_conf = 0.90, P = NULL) {
   n <- nrow(X)
-  
+
   X_pareto <- apply(X, 2, .pareto_col)
   col_thresh <- apply(X_pareto, 2, quantile, probs = q_conf)
   exceed_mat <- sweep(X_pareto, 2, col_thresh, ">")
@@ -61,7 +61,7 @@ preprocess_tail <- function(X, q_conf = 0.90, P = NULL) {
 
 .lasso_node <- function(Z, S, j, lambda, s_penalty = 0) {
   X_pred <- Z[, -j, drop = FALSE]
-  
+
   if (!is.null(S)) {
     S     <- as.matrix(S)
     n_s   <- ncol(S)
@@ -71,13 +71,13 @@ preprocess_tail <- function(X, q_conf = 0.90, P = NULL) {
     pen   <- rep(1, ncol(X_pred))
     X_fit <- X_pred
   }
-  
+
   fit <- glmnet(X_fit, Z[, j],
                 family = "gaussian",
                 alpha = 1, lambda = lambda,
                 intercept = TRUE, standardize = FALSE,
                 penalty.factor = pen)
-  
+
   coefs <- as.vector(coef(fit))[-1]
   abs(coefs[seq_len(ncol(X_pred))])
 }
@@ -92,13 +92,13 @@ preprocess_tail <- function(X, q_conf = 0.90, P = NULL) {
 estimate_skeleton_scores <- function(Z, S, lambda = NULL, s_penalty = 0) {
   k <- nrow(Z); p <- ncol(Z)
   if (is.null(lambda)) lambda <- sqrt(log(p + 1) / k)
-  
+
   score <- matrix(0, p, p)
   for (j in seq_len(p)) {
     node_scores                <- .lasso_node(Z, S, j, lambda, s_penalty)
     score[j, setdiff(1:p, j)] <- node_scores
   }
-  
+
   sym <- pmax(score, t(score))
   diag(sym) <- 0
   sym
@@ -118,14 +118,14 @@ binarise_skeleton <- function(score_mat, deg_cap, rule = c("OR", "AND")) {
   rule <- match.arg(rule)
   p   <- nrow(score_mat)
   bin <- matrix(0L, p, p, dimnames = dimnames(score_mat))
-  
+
   for (j in seq_len(p)) {
     s   <- replace(score_mat[j, ], j, 0)
     nbr <- order(s, decreasing = TRUE)[seq_len(deg_cap)]
     nbr <- nbr[s[nbr] > 0]
     if (length(nbr)) bin[j, nbr] <- 1L
   }
-  
+
   out <- if (rule == "OR") {
     (pmax(bin, t(bin)) > 0L) * 1L
   } else {
