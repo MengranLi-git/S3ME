@@ -10,19 +10,15 @@ S3ME/
 │   ├── generators.R            #   Max-linear SEM data generator
 │   ├── skeleton.R              #   Nodewise tail LASSO skeleton estimation
 │   ├── orientation.R           #   Greedy tail DAG orientation (add/del/reverse)
-│   ├── methods.R               #   S3ME, EGlasso, EMST method wrappers
+│   ├── methods.R               #   S3ME method wrapper
 │   ├── performance.R           #   Graph evaluation metrics + pruning analysis
-│   ├── csd_wrapper.R           #   CSD baseline wrapper
 │   └── ease_wrapper.R          #   EASE baseline wrapper
 │
 ├── simulation/                 # Simulation experiments
-│   ├── run_simulation.R        #   Quick demo run
 │   ├── experiment_1.R          #   Main experiment (S3ME vs EASE vs FGES)
-│   ├── experiment_2.R          #   Experiment 2
-│   ├── experiment_3_threshold.R#   Threshold sensitivity
-│   ├── experiment_n1000_fixed.R#   Fixed n=1000 experiment
-│   ├── exp1_lambda_tuning.R    #   Lambda tuning
-│   └── robust_graph.R          #   Robustness checks
+│   ├── experiment_2.R          #   Confounding sensitivity (S3ME vs S3ME-no-proxy vs EASE)
+│   ├── experiment_3_threshold.R#   Threshold sensitivity (Supplemental)
+│   └── robust_graph.R          #   Graph type robustness: BA vs ER (Supplemental)
 │
 ├── application/                # Real data applications
 │   ├── danube.R                #   Danube River network
@@ -47,24 +43,24 @@ S3ME/
 
 ```r
 install.packages(c("glmnet", "igraph"))
-install.packages("graphicalExtremes")  # for EGlasso/EMST baselines and Danube data
-# install.packages("causalXtreme")     # for EASE baseline (optional)
-# install.packages("rcausal")          # for FGES baseline (optional)
+install.packages("graphicalExtremes")  # for Danube data
+# install.packages("causalXtreme")     # for EASE baseline (experiment 1 & 2)
+# install.packages("rcausal")          # for FGES baseline (experiment 1)
 ```
 
 ## Quick Start
 
 ```r
-# Simulate data
 source("R/generators.R")
 source("R/skeleton.R")
 source("R/orientation.R")
 source("R/methods.R")
 
+# Simulate data from a max-linear SEM with latent confounders
 dat <- generate_data(n = 1000, p = 20, m = 3, graph = "BA", seed = 1)
 
 # Run S3ME
-res <- run_s3me(dat$X, S = NULL)
+res <- run_s3me(dat$X, S = NULL, deg_cap = 10, indeg_cap = 10)
 ```
 
 ## License
