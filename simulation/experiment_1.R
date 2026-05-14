@@ -146,8 +146,8 @@ run_rep_s3me_ease <- function(rep_idx, p_val, C_val, gamma_val, m_val, conf_frac
   set.seed(1000 + rep_idx)
 
   data_obj <- generate_data(
-    n = n_exp, p = p_val, graph = "BA", m = m_val,
-    conf_s = round(conf_frac * p_val), seed = 1000 + rep_idx
+    n = n_exp, p = p_val, graph = "BA", edges_per_step = m_val,
+    conf_targets = round(conf_frac * p_val), seed = 1000 + rep_idx
   )
   X        <- data_obj$X
   true_adj <- data_obj$true_dag
@@ -245,8 +245,8 @@ run_rep_fges <- function(rep_idx, p_val, m_val, conf_frac) {
   set.seed(1000 + rep_idx)
 
   data_obj <- generate_data(
-    n = n_exp, p = p_val, graph = "BA", m = m_val,
-    conf_s = round(conf_frac * p_val), seed = 1000 + rep_idx
+    n = n_exp, p = p_val, graph = "BA", edges_per_step = m_val,
+    conf_targets = round(conf_frac * p_val), seed = 1000 + rep_idx
   )
   X        <- data_obj$X
   true_adj <- data_obj$true_dag
@@ -379,7 +379,7 @@ for (p_val in p_values) {
     key       <- sprintf("p%d_m%d_C%.1f_gamma%d", p_val, m_val, C_val, gamma_val)
 
     cat(sprintf("\n%s\n", paste(rep("=", 60), collapse = "")))
-    cat(sprintf("p=%d, m=%d, C=%.1f, gamma=%d, conf_s=%d — %d reps\n",
+    cat(sprintf("p=%d, edges_per_step=%d, C=%.1f, gamma=%d, conf_targets=%d — %d reps\n",
                 p_val, m_val, C_val, gamma_val,
                 round(conf_frac * p_val), n_reps))
 
@@ -429,7 +429,7 @@ for (p_val in p_values) {
     C_val     <- C_map[as.character(p_val)]
     gamma_val <- gamma_map[as.character(p_val)]
     key       <- sprintf("p%d_m%d_C%.1f_gamma%d", p_val, m_val, C_val, gamma_val)
-    cat(sprintf("\np=%d, m=%d:\n", p_val, m_val))
+    cat(sprintf("\np=%d, edges_per_step=%d:\n", p_val, m_val))
 
     # Skeleton
     cat("  [Skeleton]\n")

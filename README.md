@@ -75,7 +75,7 @@ source("R/orientation.R")
 source("R/methods.R")
 
 # Simulate data from a max-linear SEM with latent confounders
-dat <- generate_data(n = 1000, p = 20, m = 3, graph = "BA", seed = 1)
+dat <- generate_data(n = 1000, p = 20, edges_per_step = 3, graph = "BA", seed = 1)
 
 # Run S3ME
 res <- run_s3me(dat$X, S = NULL, deg_cap = 10, indeg_cap = 10)

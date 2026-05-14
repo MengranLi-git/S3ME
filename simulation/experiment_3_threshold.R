@@ -32,17 +32,17 @@ n_val       <- 1000
 p_val       <- 50
 m_val       <- 1
 conf_frac   <- 0.2          # conf_s = 0.2 * p = 10
-q_conf_val  <- 1            # number of latent confounders
+n_latent_val  <- 1            # number of latent confounders
 C_val       <- 1.0          # lambda scaling (matches Exp 1 at p=50)
 gamma_val   <- 10
 n_reps      <- 50
 
 beta_values <- c(0.5, 0.6, 0.7, 0.8, 0.9)
 
-conf_s_val <- round(conf_frac * p_val)
+conf_targets_val <- round(conf_frac * p_val)
 
-cat(sprintf("n=%d, p=%d, m=%d, conf_s=%d, q=%d\n",
-            n_val, p_val, m_val, conf_s_val, q_conf_val))
+cat(sprintf("n=%d, p=%d, edges_per_step=%d, conf_targets=%d, n_latent=%d\n",
+            n_val, p_val, m_val, conf_targets_val, n_latent_val))
 cat(sprintf("C=%.1f, gamma=%d, n_reps=%d\n", C_val, gamma_val, n_reps))
 cat(sprintf("beta values: %s\n", paste(beta_values, collapse=", ")))
 cat(sprintf("=> q_conf: %s\n\n",
@@ -68,9 +68,9 @@ run_single_rep <- function(rep_idx, beta_val) {
     n      = n_val,
     p      = p_val,
     graph  = "BA",
-    m      = m_val,
-    q      = q_conf_val,
-    conf_s = conf_s_val,
+    edges_per_step = m_val,
+    n_latent       = n_latent_val,
+    conf_targets   = conf_targets_val,
     seed   = 100 + rep_idx
   )
   X        <- data_obj$X

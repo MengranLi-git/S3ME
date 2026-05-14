@@ -8,7 +8,7 @@
 #   Compare robustness on BA vs ER with matched sparsity.
 #
 # Fixed settings:
-#   n = 1000, p = 50, m = 1, conf_s = 0.2p (=10), n_reps = 50
+#   n = 1000, p = 50, m = 1, conf_targets = 0.2p (=10), n_reps = 50
 #   C = 1.0, gamma = 10
 #
 # Methods:
@@ -53,7 +53,7 @@ n_exp      <- get_env_num("ROBUST_GRAPH_N", 1000)
 p_exp      <- get_env_num("ROBUST_GRAPH_P", 50)
 m_exp      <- get_env_num("ROBUST_GRAPH_M", 1)
 conf_frac  <- get_env_num("ROBUST_GRAPH_CONF_FRAC", 0.2)
-conf_s_exp <- round(conf_frac * p_exp)
+conf_targets_exp <- round(conf_frac * p_exp)
 n_reps     <- as.integer(get_env_num("ROBUST_GRAPH_REPS", 50))
 C_val      <- get_env_num("ROBUST_GRAPH_C", 1.0)
 gamma_val  <- get_env_num("ROBUST_GRAPH_GAMMA", 10)
@@ -68,8 +68,8 @@ er_edge_prob_aligned <- 2 * m_exp / (p_exp - 1)
 
 n_cores <- max(1, min(14, detectCores() - 1))
 
-cat(sprintf("n=%d, p=%d, m=%d, conf_s=%d, reps=%d\n",
-            n_exp, p_exp, m_exp, conf_s_exp, n_reps))
+cat(sprintf("n=%d, p=%d, edges_per_step=%d, conf_targets=%d, reps=%d\n",
+            n_exp, p_exp, m_exp, conf_targets_exp, n_reps))
 cat(sprintf("C=%.2f, gamma=%.1f, deg_cap=%d, indeg_cap=%d\n",
             C_val, gamma_val, deg_cap, indeg_cap))
 cat(sprintf("ER aligned edge probability = 2m/(p-1) = %.5f\n", er_edge_prob_aligned))
@@ -98,8 +98,8 @@ run_single_rep <- function(rep_idx, graph_type) {
       n      = n_exp,
       p      = p_exp,
       graph  = graph_type,
-      m      = m_exp,
-      conf_s = conf_s_exp,
+      edges_per_step = m_exp,
+      conf_targets   = conf_targets_exp,
       seed   = seed_i
     )
 
@@ -260,7 +260,7 @@ out_obj <- list(
     n               = n_exp,
     p               = p_exp,
     m               = m_exp,
-    conf_s          = conf_s_exp,
+    conf_targets    = conf_targets_exp,
     conf_frac       = conf_frac,
     n_reps          = n_reps,
     C               = C_val,

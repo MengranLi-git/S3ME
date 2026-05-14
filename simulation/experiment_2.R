@@ -39,7 +39,7 @@ skeleton_methods <- "S3ME_skeleton"
 layer2_methods   <- c("S3ME", "S3ME_no_proxy", "EASE")
 
 cat(sprintf("n=%d, p=%d, C=%.1f, gamma=%d\n", n_exp2, p_exp2, C_val, gamma_val))
-cat(sprintf("conf_levels: %s of p => conf_s in {%s}\n",
+cat(sprintf("conf_levels: %s of p => conf_targets in {%s}\n",
             paste(conf_levels, collapse=", "),
             paste(round(conf_levels * p_exp2), collapse=", ")))
 cat(sprintf("m_values: %s\n", paste(m_values, collapse=", ")))
@@ -60,13 +60,13 @@ na_result <- function(error = NA) list(
 )
 
 # ── Single replication ────────────────────────────────────────────────────────
-run_single_rep <- function(rep_idx, conf_s_val, m_val) {
+run_single_rep <- function(rep_idx, conf_targets_val, m_val) {
 
   set.seed(42 + rep_idx)
 
   data_obj <- generate_data(
-    n=n_exp2, p=p_exp2, graph="BA", m=m_val,q=1,
-    conf_s=conf_s_val, seed=42+rep_idx
+    n=n_exp2, p=p_exp2, graph="BA", edges_per_step=m_val, n_latent=1,
+    conf_targets=conf_targets_val, seed=42+rep_idx
   )
   X        <- data_obj$X
   true_adj <- data_obj$true_dag
@@ -205,8 +205,8 @@ get_scalar <- function(x, ...) {
 
 # ── Per-block summary ─────────────────────────────────────────────────────────
 summarise_block <- function(results_p, conf_frac, m_val) {
-  conf_s_val <- round(conf_frac * p_exp2)
-  cat(sprintf("\nconf_s=%.1fp (%d), m=%d:\n", conf_frac, conf_s_val, m_val))
+  conf_targets_val <- round(conf_frac * p_exp2)
+  cat(sprintf("\nconf_targets=%.1fp (%d), edges_per_step=%d:\n", conf_frac, conf_targets_val, m_val))
 
   cat("  [Layer 1: S3ME_skeleton]\n")
   method  <- "S3ME_skeleton"
@@ -286,16 +286,16 @@ start_time   <- Sys.time()
 
 for (conf_frac in conf_levels) {
   for (m_val in m_values) {
-    conf_s_val <- round(conf_frac * p_exp2)
+    conf_targets_val <- round(conf_frac * p_exp2)
     key        <- sprintf("conf%.1f_m%d", conf_frac, m_val)
 
     cat(sprintf("\n%s\n", paste(rep("=", 60), collapse="")))
-    cat(sprintf("conf_s=%.1fp (%d), m=%d — %d reps in parallel\n",
-                conf_frac, conf_s_val, m_val, n_reps))
+    cat(sprintf("conf_targets=%.1fp (%d), edges_per_step=%d — %d reps in parallel\n",
+                conf_frac, conf_targets_val, m_val, n_reps))
 
     results_p <- mclapply(
       1:n_reps,
-      function(rep_idx) run_single_rep(rep_idx, conf_s_val, m_val),
+      function(rep_idx) run_single_rep(rep_idx, conf_targets_val, m_val),
       mc.cores=14, mc.preschedule=TRUE
     )
 
