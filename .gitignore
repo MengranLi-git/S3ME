@@ -1,0 +1,12 @@
+# R data output
+simulation/output/
+
+# R
+.Rhistory
+.RData
+.Rproj.user
+*.Rds
+*.rds
+
+# System
+.DS_Store
