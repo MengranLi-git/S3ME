@@ -1,16 +1,13 @@
-# S3ME: Skeleton-based Structural learning via Max-linear Extremes
+# S3ME: Sparse Structure diScovery in Multivariate Extremes
 
 R code for the simulation studies and data applications in:
 
-> **Tail-Induced Asymmetry in High-Dimensional Causal Discovery with Latent Confounding**
-> Mengran Li & Daniela Castro-Camilo
+> Mengran Li \& Daniela Castro-Camilo (2026). \textit{Tail-Induced Asymmetry in High-Dimensional Causal Discovery with Latent Confounding.} \href{https://arxiv.org/abs/2604.21620}{arXiv:2604.21620}.
+> 
 
 ## Method Overview
 
-**S3ME** is a two-stage extremal causal discovery method for learning DAGs from heavy-tailed data in the presence of latent confounders:
-
-1. **Skeleton estimation** — Nodewise extremal LASSO on log-Pareto tail transforms, with optional proxy adjustment for latent confounders
-2. **Greedy orientation** — Forward-backward DAG search using max-linear BIC scoring (add / delete / reverse moves)
+**S3ME** is a two-stage extremal causal discovery method for learning DAGs from heavy-tailed data in the presence of latent confounders
 
 ## Repository Structure
 
