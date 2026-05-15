@@ -2,8 +2,7 @@
 
 R code for the simulation studies and data applications in:
 
-> Mengran Li \& Daniela Castro-Camilo (2026). \textit{Tail-Induced Asymmetry in High-Dimensional Causal Discovery with Latent Confounding.} \href{https://arxiv.org/abs/2604.21620}{arXiv:2604.21620}.
-> 
+> Mengran Li & Daniela Castro-Camilo (2026). *Tail-Induced Asymmetry in High-Dimensional Causal Discovery with Latent Confounding.* [arXiv:2604.21620](https://arxiv.org/abs/2604.21620).
 
 ## Method Overview
 
