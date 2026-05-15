@@ -4,8 +4,6 @@ R code for the simulation studies and data applications in:
 
 > Mengran Li & Daniela Castro-Camilo (2026). *Tail-Induced Asymmetry in High-Dimensional Causal Discovery with Latent Confounding.* [arXiv:2604.21620](https://arxiv.org/abs/2604.21620).
 
-## Method Overview
-
 **S3ME** is a two-stage extremal causal discovery method for learning DAGs from heavy-tailed data in the presence of latent confounders
 
 ## Repository Structure
