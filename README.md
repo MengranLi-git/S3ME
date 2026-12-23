@@ -1,130 +1,70 @@
-# S3ME: Skeleton-based Structural learning via Max-linear Extremes
+# S3ME: Sparse Structure Discovery in Multivariate Extremes
 
 R code for the simulation studies and data applications in:
 
-> **Tail-Induced Asymmetry in High-Dimensional Causal Discovery with Latent Confounding**
-> Mengran Li & Daniela Castro-Camilo
+> **Causal Discovery in Multivariate Extremes via Tail Asymmetry**
+> Mengran Li and Daniela Castro-Camilo
+>
+> [arXiv:2604.21620](https://arxiv.org/abs/2604.21620)
 
-## Method Overview
+## Overview
 
-**S3ME** is a two-stage extremal causal discovery method for learning DAGs from heavy-tailed data in the presence of latent confounders:
+Causal discovery in multivariate extremes is challenging because extreme observations are sparse, dependent, and often affected by latent common shocks. **S3ME** introduces *tail-induced asymmetry* as a principle for causal directionality in heavy-tailed systems: extreme events propagate asymmetrically so that forward tail prediction is systematically easier than backward prediction. This asymmetry identifies the parent sets of a recursive max-linear model, with two distinct scales of risk separation governing recovery of the directed core and the full graph.
 
-1. **Skeleton estimation** — Nodewise extremal LASSO on log-Pareto tail transforms, with optional proxy adjustment for latent confounders
-2. **Greedy orientation** — Forward-backward DAG search using max-linear BIC scoring (add / delete / reverse moves)
+The method is a two-stage data-driven framework implemented in `R/s3me.R`:
+
+1. **Envelope-based skeleton screening** (Section 3.1) — penalised non-negative smooth-envelope regression of each node's log return period on the others, retaining candidate neighbours via an OR rule with a cap on neighbourhood size (`smooth_screen()`).
+2. **Score-based DAG learning** (Section 3.2) — greedy add/delete/reverse search minimising a multivariate tail-prediction score with row-scaled EBIC and a path-dependent penalty (`greedy_path_dag()`).
 
 ## Repository Structure
 
 ```
 S3ME/
-├── R/                              # Core method functions
-│   ├── generators.R                #   Max-linear SEM data generator
-│   ├── skeleton.R                  #   Nodewise tail LASSO skeleton estimation
-│   ├── orientation.R               #   Greedy tail DAG orientation (add/del/reverse)
-│   ├── methods.R                   #   S3ME wrapper (skeleton + orientation)
-│   ├── performance.R               #   Graph evaluation metrics + pruning analysis
-│   └── ease_wrapper.R              #   EASE baseline wrapper
-│
-├── simulation/                     # Simulation experiments (Section 5)
-│   ├── experiment_1.R              #   High-dimensional scaling (p = 20–200)
-│   ├── experiment_2.R              #   Confounding sensitivity (conf_s = 0–p)
-│   ├── experiment_3_threshold.R    #   Threshold sensitivity (Supplemental G)
-│   ├── robust_graph.R              #   BA vs ER robustness (Supplemental H)
-│   ├── plot_exp1_boxplot.R         #   Figures for Experiment 1
-│   └── plot_exp3_threshold.R       #   Figure for threshold sensitivity
-│
-├── application/                    # Real data applications (Section 6)
-│   ├── danube.R                    #   Danube River network
-│   ├── danube_compare.R            #   Danube true vs estimated DAG comparison
-│   ├── sp500.R                     #   S&P 500 tail risk network
-│   ├── sp500_select.R              #   Lambda selection via BIC curve
-│   ├── sector_plot.R               #   GICS sector colour plot
-│   ├── data/                       #   Application datasets
-│   └── results/                    #   Output files (CSV, PDF)
-│
-├── LICENSE                         # MIT
+├── R/                     # Method and helpers
+│   ├── s3me.R             #   run_s3me(): envelope screening + score-based DAG learning
+│   ├── generators.R       #   generate_data(), minimal_dag()
+│   ├── eval_revision.R    #   metrics(), orient_by_order()
+│   ├── baselines.R        #   GKL, QTree
+│   ├── scalings.R         #   Scalings with thresholding (Kluppelberg & Krali)
+│   ├── order_score.R      #   tail-risk score restricted to a causal order (Table S5)
+│   └── skeleton.R         #   lasso screen of the original submission (ablation, Section D.4)
+├── simulation/            # Simulation scripts (Sections 5 and Supplement D)
+│   ├── README.md          #   maps every table/figure to the script that produces it
+│   └── common_exact_data.R #  shared data generation for Section D experiments
+├── application/           # Data applications (Section 6 and Supplement E)
+│   └── data/              #   S&P 500 returns, VIX, Treasury yields
+├── LICENSE
 └── README.md
 ```
 
 ## Dependencies
 
-**Required:**
-
 ```r
-install.packages(c("glmnet", "igraph"))
-```
-
-**For the Danube application:**
-
-```r
-install.packages("graphicalExtremes")  # provides the danube dataset
-```
-
-**For baselines (optional, used in simulation):**
-
-```r
-# install.packages("causalXtreme")     # EASE baseline (Experiments 1 & 2)
-# install.packages("rcausal")          # FGES baseline (Experiment 1)
+install.packages(c("igraph", "pcalg", "parallel", "graphicalExtremes"))
+# Baselines
+# EASE: causalXtreme
+# QTree: python3 with numpy and networkx
 ```
 
 ## Quick Start
 
 ```r
-source("R/generators.R")
-source("R/skeleton.R")
-source("R/orientation.R")
-source("R/methods.R")
-
-# Simulate data from a max-linear SEM with latent confounders
-dat <- generate_data(n = 1000, p = 20, edges_per_step = 3, graph = "BA", seed = 1)
-
-# Run S3ME
-res <- run_s3me(dat$X, S = NULL, deg_cap = 10, indeg_cap = 10)
-
-# res$skel_bin  — estimated skeleton (binary adjacency)
-# res$dag       — estimated DAG     (binary adjacency)
-# res$time      — elapsed time
+source("R/generators.R"); source("R/s3me.R"); source("R/eval_revision.R")
+d   <- generate_data(n = 1000, p = 50, graph = "ER", edges_per_step = 2, conf_targets = 0, seed = 1)
+res <- run_s3me(d$X)                       # defaults: u = n^0.3, q = 0.05, cap = 10, gamma = 10
+metrics(minimal_dag(d$W), res$dag)         # directed-edge precision, recall, F1, SHD
 ```
 
-## Running Experiments
+## Reproducing the Paper
 
-All scripts assume the working directory is the repository root.
+[`simulation/README.md`](simulation/README.md) maps every table and figure in the paper and supplement to the script that produces it and its output file. All scripts run from the repository root and write to `results/`. For example:
 
 ```bash
-# Experiment 1: S3ME vs EASE vs FGES (n = 1000, p in {20, 50, 100, 200})
-Rscript simulation/experiment_1.R
-
-# Experiment 2: confounding sensitivity (n = 1000, p = 100)
-Rscript simulation/experiment_2.R
-
-# Experiment 3: threshold sensitivity (Supplemental)
-Rscript simulation/experiment_3_threshold.R
-
-# Robustness: BA vs ER graph types (Supplemental)
-Rscript simulation/robust_graph.R
+Rscript simulation/exp_revision_main.R main 50 4       # Table 1 (ER, BA structures)
+Rscript simulation/exp_revision_departures_main.R 50 4  # Table S4 (model departures)
+Rscript application/app_danube_outdeg.R                  # Danube river network (Section 6.1)
+Rscript application/app_sp500.R 0 4                      # S&P 500 tail-risk network (Section 6.2)
 ```
-
-Results are saved as `.rds` files under `simulation/output/` (created at runtime).
-
-## Running Applications
-
-```bash
-# Danube River network
-Rscript application/danube.R
-
-# Danube: true vs estimated DAG comparison figure
-Rscript application/danube_compare.R
-
-# S&P 500 tail risk network
-Rscript application/sp500.R
-
-# Lambda selection (BIC curve)
-Rscript application/sp500_select.R
-
-# Sector-coloured DAG plot
-Rscript application/sector_plot.R
-```
-
-Application outputs (figures and CSV files) are saved under `application/results/`.
 
 ## License
 
